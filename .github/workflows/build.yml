@@ -1,0 +1,61 @@
+
+name: Slackware Asahi USB
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            bc \
+            bison \
+            flex \
+            libssl-dev \
+            libelf-dev \
+            libncurses-dev \
+            dwarves \
+            cpio \
+            rsync \
+            grub-efi-arm64-bin \
+            grub-common \
+            dosfstools \
+            parted \
+            xz-utils \
+            zstd \
+            python3-pyelftools \
+            device-tree-compiler \
+            libgnutls28-dev \
+            swig \
+            python3-dev \
+            uuid-dev \
+            liblz4-tool \
+            clang \
+            llvm \
+            libclang-dev \
+            kmod \
+            file \
+            gcc-aarch64-linux-gnu
+
+          rustup update stable
+          rustup component add rust-src
+          cargo install bindgen-cli --locked
+
+      - name: Build image
+        run: bash build.sh
+
+      - name: Upload installer image
+        uses: actions/upload-artifact@v4
+        with:
+          name: slackware-asahi-usb
+          path: output/*
+          compression-level: 0
